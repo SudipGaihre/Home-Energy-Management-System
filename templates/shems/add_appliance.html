@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Add New Appliance</h1>
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            {{ form.name.label_tag }}<br>
+            {{ form.name }}<br>
+            {% if form.name.errors %}
+                <span style="color:red;">{{ form.name.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <p>
+            {{ form.appliance_type.label_tag }}<br>
+            {{ form.appliance_type }}<br>
+            {% if form.appliance_type.errors %}
+                <span style="color:red;">{{ form.appliance_type.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <p>
+            {{ form.power_rating.label_tag }} (kW)<br>
+            {{ form.power_rating }}<br>
+            {% if form.power_rating.errors %}
+                <span style="color:red;">{{ form.power_rating.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <button class="button" type="submit">Add Appliance</button>
+        <a class="button" href="{% url 'shems:appliance_list' %}" style="margin-left:10px;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Manage Pricing Plans (Admin)</h1>
+<div class="card">
+    <h2>{% if editing_plan %}Update{% else %}Add{% endif %} Pricing Plan</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+            {{ form.name.label_tag }}
+            {{ form.name }}
+            {% if form.name.errors %}<span style="color:red;">{{ form.name.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-row">
+            {{ form.pricing_type.label_tag }}
+            {{ form.pricing_type }}
+            {% if form.pricing_type.errors %}<span style="color:red;">{{ form.pricing_type.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-row">
+            {{ form.base_rate.label_tag }} (£/kWh)
+            {{ form.base_rate }}
+            {% if form.base_rate.errors %}<span style="color:red;">{{ form.base_rate.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-row">
+            {{ form.peak_rate.label_tag }} (£/kWh)
+            {{ form.peak_rate }}
+            {% if form.peak_rate.errors %}<span style="color:red;">{{ form.peak_rate.errors.0 }}</span>{% endif %}
+        </div>
+        <div class="form-row">
+            {{ form.renewable_discount.label_tag }} (decimal, e.g. 0.15 for 15%)
+            {{ form.renewable_discount }}
+            {% if form.renewable_discount.errors %}<span style="color:red;">{{ form.renewable_discount.errors.0 }}</span>{% endif %}
+        </div>
+        <button class="button" type="submit">Save Plan</button>
+    </form>
+</div>
+<div class="card">
+    <h2>Existing Plans</h2>
+    <div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Base Rate</th>
+                <th>Peak Rate</th>
+                <th>Renewable Discount</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for plan in pricing_plans %}
+            <tr>
+                <td>{{ plan.name }}</td>
+                <td>{{ plan.get_pricing_type_display }}</td>
+                <td>£{{ plan.base_rate }}</td>
+                <td>£{{ plan.peak_rate }}</td>
+                <td>{{ plan.renewable_discount|floatformat:2 }}</td>
+                <td>
+                    {% if plan.active %}
+                        <span class="badge">Active</span>
+                    {% else %}
+                        <a class="button button-secondary" href="{% url 'shems:activate_pricing_plan' plan.id %}">Activate</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'shems:edit_pricing_plan' plan.id %}">Edit</a>
+                    |
+                    <a href="{% url 'shems:delete_pricing_plan' plan.id %}" onclick="return confirm('Delete this pricing plan?');">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

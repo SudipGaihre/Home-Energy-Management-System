@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Energy Usage History</h1>
+<p>Role: {{ user_role|title }}</p>
+<div class="card">
+    <h2>Usage Records</h2>
+    {% if usage_records %}
+    <div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Date/Time</th>
+                <th>Appliance</th>
+                {% if is_admin or is_technician %}
+                    <th>Owner</th>
+                {% endif %}
+                <th>Usage (kWh)</th>
+                <th>Cost (£)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in usage_records %}
+            <tr>
+                <td>{{ record.timestamp|date:"Y-m-d H:i" }}</td>
+                <td>{{ record.appliance.name }}</td>
+                {% if is_admin or is_technician %}
+                    <td>{{ record.homeowner.user_name }}</td>
+                {% endif %}
+                <td>{{ record.usage_kwh|floatformat:2 }}</td>
+                <td>£{{ record.cost|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+        <p>No usage records available.</p>
+    {% endif %}
+</div>
+{% endblock %}

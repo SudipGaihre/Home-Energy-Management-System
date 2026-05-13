@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Manage Users (Admin)</h1>
+<div class="card">
+    <h2>System Statistics</h2>
+    <p>Total Users: <strong>{{ total_users }}</strong></p>
+    <p>Homeowners: <strong>{{ homeowner_count }}</strong></p>
+    <p>Admins: <strong>{{ admin_count }}</strong></p>
+    <p>Technicians: <strong>{{ tech_count }}</strong></p>
+</div>
+<div class="card">
+    <h2>All Users</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Created</th>
+                <th>Appliances</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for homeowner in homeowners %}
+            <tr>
+                <td>{{ homeowner.user_name }}</td>
+                <td>{{ homeowner.email }}</td>
+                <td><strong>{{ homeowner.get_role_display }}</strong></td>
+                <td>{{ homeowner.created_at|date:"Y-m-d" }}</td>
+                <td>{{ homeowner.appliances.count }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

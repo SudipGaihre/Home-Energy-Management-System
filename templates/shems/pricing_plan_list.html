@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Pricing Plans</h1>
+<p>Role: {{ user_role|title }}</p>
+<div class="card">
+    <h2>Available Plans</h2>
+    <table>
+        <thead><tr><th>Name</th><th>Type</th><th>Base Rate</th><th>Peak Rate</th><th>Discount</th></tr></thead>
+        <tbody>
+            {% for plan in pricing_plans %}
+            <tr>
+                <td>{{ plan.name }}</td>
+                <td>{{ plan.get_pricing_type_display }}</td>
+                <td>£{{ plan.base_rate }}</td>
+                <td>£{{ plan.peak_rate }}</td>
+                <td>{{ plan.renewable_discount|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="card">
+    <h2>Active Plan</h2>
+    {% if active_plan %}
+        <p>{{ active_plan.name }} - {{ active_plan.get_pricing_type_display }}</p>
+    {% else %}
+        <p>No active pricing plan set.</p>
+    {% endif %}
+</div>
+{% if is_admin %}
+<div class="card">
+    <h2>Admin Controls</h2>
+    <p>Admins can manage pricing, users, and view system-wide energy consumption.</p>
+</div>
+{% endif %}
+{% endblock %}

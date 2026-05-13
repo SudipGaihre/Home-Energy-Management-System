@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Billing</h1>
+<p>Role: {{ user_role|title }}</p>
+<div class="card">
+    {% if is_admin %}
+        <h2>Homeowner Billing Summary</h2>
+        <p><strong>Total bill produced:</strong> £{{ total_bill_produced|floatformat:2 }}</p>
+        {% if bills %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Homeowner</th>
+                    <th>Email</th>
+                    <th>Total Usage (kWh)</th>
+                    <th>Total Bill (£)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bill in bills %}
+                <tr>
+                    <td>{{ bill.user_name }}</td>
+                    <td>{{ bill.email }}</td>
+                    <td>{{ bill.total_usage|default:0|floatformat:2 }}</td>
+                    <td>£{{ bill.total_cost|default:0|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p>No billing records available yet.</p>
+        {% endif %}
+    {% else %}
+        <h2>Your Current Bill</h2>
+        <p><strong>Total usage:</strong> {{ total_usage|floatformat:2 }} kWh</p>
+        <p><strong>Current bill:</strong> £{{ total_cost|floatformat:2 }}</p>
+        {% if usage_records %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date/Time</th>
+                    <th>Appliance</th>
+                    <th>Usage (kWh)</th>
+                    <th>Cost (£)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in usage_records %}
+                <tr>
+                    <td>{{ record.timestamp|date:"Y-m-d H:i" }}</td>
+                    <td>{{ record.appliance.name }}</td>
+                    <td>{{ record.usage_kwh|floatformat:2 }}</td>
+                    <td>£{{ record.cost|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p>No billing records available yet.</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

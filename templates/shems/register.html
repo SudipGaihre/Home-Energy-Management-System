@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Register</h1>
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div style="color:red; margin-bottom:10px;">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <p>
+            {{ form.username.label_tag }}<br>
+            {{ form.username }}<br>
+            {% if form.username.errors %}
+                <span style="color:red;">{{ form.username.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <p>
+            {{ form.email.label_tag }}<br>
+            {{ form.email }}<br>
+            {% if form.email.errors %}
+                <span style="color:red;">{{ form.email.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <p>
+            {{ form.role.label_tag }}<br>
+            {{ form.role }}<br>
+            {% if form.role.errors %}
+                <span style="color:red;">{{ form.role.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <p>
+            {{ form.password1.label_tag }}<br>
+            {{ form.password1 }}<br>
+            {% if form.password1.errors %}
+                <span style="color:red;">{{ form.password1.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <p>
+            {{ form.password2.label_tag }}<br>
+            {{ form.password2 }}<br>
+            {% if form.password2.errors %}
+                <span style="color:red;">{{ form.password2.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <button class="button" type="submit">Register</button>
+    </form>
+    <p>Already have an account? <a href="{% url 'shems:login' %}">Login here</a>.</p>
+</div>
+{% endblock %}

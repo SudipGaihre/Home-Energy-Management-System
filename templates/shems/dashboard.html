@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Smart Home Energy Dashboard</h1>
+<p>Welcome, {{ request.user.username }} ({{ user_role|title }})</p>
+<div class="card-grid">
+    <div class="card">
+        <h2>Quick Actions</h2>
+        {% if user_role == 'homeowner' %}
+            <a class="button" href="{% url 'shems:add_appliance' %}">+ Add Appliance</a>
+            <a class="button" href="{% url 'shems:create_service_request' %}">Request Service</a>
+            <a class="button" href="{% url 'shems:energy_history' %}">View Energy History</a>
+            <a class="button" href="{% url 'shems:billing' %}">View Billing</a>
+        {% elif user_role == 'admin' %}
+            <a class="button" href="{% url 'shems:manage_users' %}">Manage Users</a>
+            <a class="button" href="{% url 'shems:manage_pricing' %}">Manage Pricing</a>
+            <a class="button" href="{% url 'shems:billing' %}">View Billing</a>
+        {% elif user_role == 'technician' %}
+            <a class="button" href="{% url 'shems:service_requests' %}">View Service Requests</a>
+            <a class="button" href="{% url 'shems:appliance_list' %}">View Malfunctions</a>
+        {% endif %}
+    </div>
+    <div class="card">
+        <h2>Summary</h2>
+        <p>Total energy consumption: <strong>{{ total_consumption|floatformat:2 }}</strong> kWh</p>
+        <p>Estimated cost: <strong>£{{ total_cost|floatformat:2 }}</strong></p>
+        <p>Managed appliances: <strong>{{ appliances.count }}</strong></p>
+    </div>
+</div>
+{% if is_admin %}
+<div class="card">
+    <h2>Homeowners</h2>
+    <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+        <tbody>
+            {% for homeowner in homeowners %}
+            <tr>
+                <td>{{ homeowner.user_name }}</td>
+                <td>{{ homeowner.email }}</td>
+                <td>{{ homeowner.get_role_display }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+<div class="card">
+    <h2>Appliances</h2>
+    <table>
+        <thead><tr><th>Name</th><th>Type</th><th>Owner</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for appliance in appliances %}
+            <tr>
+                <td>{{ appliance.name }}</td>
+                <td>{{ appliance.get_appliance_type_display }}</td>
+                <td>{{ appliance.homeowner.user_name }}</td>
+                <td class="status">{{ appliance.is_on|yesno:"On,Off" }}</td>
+                <td>
+                    {% if user_role == 'homeowner' %}
+                        <a class="button" href="{% url 'shems:toggle_appliance' appliance.id %}">Toggle</a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="card">
+    <h2>Recent Notifications</h2>
+    {% if notifications %}
+    <ul>
+        {% for note in notifications %}
+            <li>{{ note.created_at|date:"Y-m-d H:i" }} - {{ note.homeowner.user_name }}: {{ note.message }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+        <p>No notifications available.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

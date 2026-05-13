@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Appliance Management</h1>
+<p>Viewing appliances for role: {{ user_role|title }}</p>
+<div class="card">
+    {% if user_role == 'homeowner' %}
+        <a class="button" href="{% url 'shems:add_appliance' %}">+ Add New Appliance</a>
+    {% endif %}
+</div>
+<div class="card">
+    <h2>Appliance List</h2>
+    <div class="table-wrapper">
+    <table>
+        <thead><tr><th>Name</th><th>Type</th><th>Owner</th><th>Power (kW)</th><th>Status</th><th>Malfunction</th><th>Actions</th></tr></thead>
+        <tbody>
+            {% for appliance in appliances %}
+            <tr>
+                <td>{{ appliance.name }}</td>
+                <td>{{ appliance.get_appliance_type_display }}</td>
+                <td>{{ appliance.homeowner.user_name }}</td>
+                <td>{{ appliance.power_rating }}</td>
+                <td>{{ appliance.is_on|yesno:"On,Off" }}</td>
+                <td>{{ appliance.malfunctioning|yesno:"Yes,No" }}</td>
+                <td>
+                    {% if user_role == 'homeowner' %}
+                        <a class="button" href="{% url 'shems:delete_appliance' appliance.id %}">Delete</a>
+                        <a class="button" href="{% url 'shems:toggle_appliance' appliance.id %}">Toggle</a>
+                        {% if not appliance.malfunctioning %}
+                            <a class="button" href="{% url 'shems:report_failure' appliance.id %}">Report Failure</a>
+                        {% endif %}
+                    {% elif user_role == 'technician' and appliance.malfunctioning %}
+                        <a class="button" href="{% url 'shems:repair_appliance' appliance.id %}">Mark Repaired</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}
+
